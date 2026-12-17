@@ -1,0 +1,18 @@
+{
+  "name": "return-twitter-views",
+  "version": "1.0.2",
+  "description": "Firefox extension that shows view counts on tweets in the timeline again",
+  "private": true,
+  "scripts": {
+    "start": "web-ext run --source-dir . --start-url https://x.com/home",
+    "lint": "web-ext lint --source-dir .",
+    "build": "web-ext build --source-dir . --overwrite-dest",
+    "build:chrome": "node scripts/build-chrome.mjs && web-ext build --source-dir dist/chrome --artifacts-dir web-ext-artifacts --filename \"return_twitter_views-{version}-chrome.zip\" --overwrite-dest"
+  },
+  "devDependencies": {
+    "web-ext": "^10.10.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

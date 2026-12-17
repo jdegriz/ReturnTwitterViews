@@ -1,0 +1,19 @@
+.rtv-views {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgb(113, 118, 123);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  cursor: default;
+  user-select: none;
+  min-width: 0;
+}
+
+.rtv-views svg {
+  width: 18.75px;
+  height: 18.75px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
