@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return Twitter Views – icon</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 24px 32px 48px; background: #f4f5f7; color: #0f1419; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 24px; color: #536471; }
+  .variant { background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px;
+             box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .variant h2 { font-size: 16px; margin: 0 0 14px; }
+  .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: stretch; }
+  .bg { display: flex; align-items: flex-end; gap: 18px; padding: 16px 20px; border-radius: 12px; }
+  .bg.light { background: #f9f9fb; border: 1px solid #e6e8eb; }
+  .bg.dark  { background: #1c1b22; }
+  .size { display: flex; flex-direction: column; align-items: center; gap: 6px;
+          font-size: 11px; color: #8b98a5; }
+  .size img { image-rendering: auto; display: block; }
+  /* Mock browser toolbar to judge the icon at its real 16px/32px size */
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
+             font-size: 12px; min-width: 220px; }
+  .toolbar.light { background: #f0f0f4; color: #15141a; border: 1px solid #e0e0e6; }
+  .toolbar.dark  { background: #2b2a33; color: #fbfbfe; }
+  .toolbar .url { flex: 1; height: 22px; border-radius: 6px; background: rgba(128,128,128,.18);
+                  display: flex; align-items: center; padding: 0 8px; opacity: .8; }
+  .downloads { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+           border: 1px solid #cfd9de; background: #fff; color: #0f1419; }
+  button:hover { background: #f2f4f5; }
+  button.primary { background: #0f1419; color: #fff; border-color: #0f1419; }
+  button.primary:hover { background: #272c30; }
+</style>
+</head>
+<body>
+<h1>Return Twitter Views: icon</h1>
+<p class="lead">Previews at real sizes on light and dark backgrounds. “Download all PNGs” saves
+  16, 32, 48, 96 and 128&nbsp;px files (named <code>icon-&lt;size&gt;.png</code>), ready for <code>icons/</code>.</p>
+<div id="variants"></div>
+
+<script>
+"use strict";
+
+// Bars of the "views" glyph, in a 128×128 box: [x, top]; all share width and baseline.
+const BAR_W = 14, BASE = 100;
+const BARS = [[25.5, 60], [46.5, 28], [67.5, 72], [88.5, 50]];
+
+function barsSvg(fill) {
+  return BARS.map(([x, top]) =>
+    `<rect x="${x}" y="${top}" width="${BAR_W}" height="${BASE - top}" fill="${fill}"/>`
+  ).join("");
+}
+
+const VARIANTS = [
+  {
+    id: "blue",
+    name: "A · Blue tile, white bars",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3aa8f5"/><stop offset="1" stop-color="#1683d8"/>
+      </linearGradient></defs>
+      <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#g)"/>
+      ${barsSvg("#fff")}</svg>`,
+  },
+  {
+    id: "dark",
+    name: "B · Dark tile, blue bars",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+      <rect x="4" y="4" width="120" height="120" rx="28" fill="#15202b"/>
+      ${barsSvg("#1d9bf0")}</svg>`,
+  },
+  {
+    id: "flat",
+    name: "C · No tile, blue bars (transparent background)",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+      <g transform="translate(64 64) scale(1.3) translate(-64 -64)">${barsSvg("#1d9bf0")}</g></svg>`,
+  },
+];
+
+const PREVIEW_SIZES = [128, 48, 32, 16];
+const EXPORT_SIZES = [16, 32, 48, 96, 128];
+
+function svgUrl(svg) {
+  return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+/** Rasterise the SVG at an exact pixel size and return a PNG blob. */
+async function renderPng(svg, size) {
+  const img = await loadImage(svgUrl(svg));
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, size, size);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+function download(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  Object.assign(e, attrs);
+  for (const c of children) e.append(c);
+  return e;
+}
+
+function renderVariant(v) {
+  const src = svgUrl(v.svg);
+  const box = el("section", { className: "variant" }, [el("h2", { textContent: v.name })]);
+  const row = el("div", { className: "row" });
+
+  for (const theme of ["light", "dark"]) {
+    const bg = el("div", { className: `bg ${theme}` });
+    for (const size of PREVIEW_SIZES) {
+      const img = el("img", { src: src, width: size, height: size, alt: "" });
+      bg.append(el("div", { className: "size" }, [img, `${size}px`]));
+    }
+    row.append(bg);
+  }
+
+  for (const theme of ["light", "dark"]) {
+    const img = el("img", { src: src, width: 16, height: 16, alt: "" });
+    row.append(el("div", { className: `toolbar ${theme}` }, [
+      el("div", { className: "url", textContent: "x.com/home" }), img, "☰",
+    ]));
+  }
+  box.append(row);
+
+  const all = el("button", { className: "primary", textContent: "Download all PNGs" });
+  all.onclick = async () => {
+    for (const s of EXPORT_SIZES) {
+      download(await renderPng(v.svg, s), `icon-${s}.png`);
+      await new Promise((r) => setTimeout(r, 150)); // browsers throttle rapid downloads
+    }
+  };
+  const buttons = [all];
+  for (const s of EXPORT_SIZES) {
+    const b = el("button", { textContent: `${s}px` });
+    b.onclick = async () => download(await renderPng(v.svg, s), `icon-${s}.png`);
+    buttons.push(b);
+  }
+  const svgBtn = el("button", { textContent: "SVG" });
+  svgBtn.onclick = () => download(new Blob([v.svg], { type: "image/svg+xml" }), "icon.svg");
+  buttons.push(svgBtn);
+
+  box.append(el("div", { className: "downloads" }, buttons));
+  return box;
+}
+
+(async () => {
+  const root = document.getElementById("variants");
+  for (const v of VARIANTS) root.append(renderVariant(v));
+})();
+</script>
+</body>
+</html>
