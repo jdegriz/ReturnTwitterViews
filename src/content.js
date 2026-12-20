@@ -98,7 +98,13 @@
 
     // Colour of the (non-highlighted) reply icon = the theme's secondary text colour.
     const replyIcon = bar.querySelector("[data-testid='reply'] svg");
-    if (replyIcon) el.style.color = getComputedStyle(replyIcon).color;
+    if (replyIcon) {
+      const style = getComputedStyle(replyIcon);
+      el.style.color = style.color;
+      const icon = el.querySelector("svg");
+      icon.style.width = style.width;
+      icon.style.height = style.height;
+    }
   }
 
   function updateCounter(el, count) {
@@ -134,6 +140,10 @@
       // Place it before the bookmark/share cluster (i.e. right after the like button).
       const like = bar.querySelector("[data-testid='like'], [data-testid='unlike']");
       const likeSlot = like && [...bar.children].find((c) => c.contains(like));
+      if (likeSlot) {
+        const style = getComputedStyle(likeSlot);
+        if (Number(style.flexGrow) > 0) counter.style.flex = style.flex;
+      }
       if (likeSlot && likeSlot.nextSibling) bar.insertBefore(counter, likeSlot.nextSibling);
       else bar.appendChild(counter);
     } else if (counter.dataset.count !== count) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Return Twitter Views",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Shows the view count on every tweet in the timeline again, using data X already sends to the page.",
   "icons": {
     "16": "icons/icon-16.png",

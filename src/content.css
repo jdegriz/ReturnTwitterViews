@@ -1,5 +1,10 @@
 .rtv-views {
   display: flex;
+  /* Share the row with reply, repost and like; leave room before Grok. */
+  flex: 1 1 0;
+  min-width: max-content;
+  padding-inline-end: 8px;
+  box-sizing: border-box;
   align-items: center;
   gap: 4px;
   color: rgb(113, 118, 123);
@@ -8,7 +13,11 @@
   line-height: 16px;
   cursor: default;
   user-select: none;
-  min-width: 0;
+}
+
+.rtv-views span {
+  white-space: nowrap;
+  transform: translateY(1px);
 }
 
 .rtv-views svg {
